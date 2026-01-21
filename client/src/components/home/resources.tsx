@@ -1,54 +1,113 @@
-import { BookOpen, Newspaper, Calendar, HeartPulse } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Newspaper, Calendar, HeartPulse, Plus, Link as LinkIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export function Resources() {
-  const resources = [
+  const [tools, setTools] = useState([
     {
       icon: BookOpen,
       title: "Guided Journaling",
       description: "Prompts designed to help you process emotions and reflect on your journey.",
+      link: "/journal"
     },
     {
       icon: Newspaper,
-      title: "Recovery Blog",
+      title: "Blogs",
       description: "Inspiring stories and professional advice to help you navigate your path to wellness.",
+      link: "/blogs"
     },
     {
       icon: HeartPulse,
       title: "Self-Care Tools",
       description: "Practical exercises and mindfulness techniques for daily emotional regulation.",
+      link: "#"
     },
     {
       icon: Calendar,
       title: "Meal Planning",
       description: "Gentle structure to help remove the anxiety around meal times.",
+      link: "/plan"
     },
-  ];
+  ]);
+
+  const [newTitle, setNewTitle] = useState("");
+  const [newLink, setNewLink] = useState("");
+
+  const handleAddTool = () => {
+    const newTool = {
+      icon: LinkIcon,
+      title: newTitle,
+      description: "Community added resource.",
+      link: newLink
+    };
+    setTools([...tools, newTool]);
+    setNewTitle("");
+    setNewLink("");
+  };
+
+  // Only allow "creator" (simulated via local state/hardcoded check) to add links
+  const isCreator = true; 
 
   return (
     <section className="py-24 container mx-auto px-4">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Tools for Recovery</h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          We've curated a set of tools to support you at every step of your healing process.
-        </p>
+      <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 text-center md:text-left">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Tools for Recovery</h2>
+          <p className="text-muted-foreground">
+            We've curated a set of tools to support you at every step of your healing process.
+          </p>
+        </div>
+        
+        {isCreator && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="rounded-full border-primary/20 hover:bg-primary/5">
+                <Plus className="mr-2 h-4 w-4" /> Add Self-Care Tool
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-3xl">
+              <DialogHeader>
+                <DialogTitle className="font-serif text-2xl">Add New Resource</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label>Tool Name</Label>
+                  <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="e.g., Mindfulness Guide" className="rounded-xl" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Link URL</Label>
+                  <Input value={newLink} onChange={(e) => setNewLink(e.target.value)} placeholder="https://..." className="rounded-xl" />
+                </div>
+                <Button className="w-full rounded-full" onClick={handleAddTool} disabled={!newTitle || !newLink}>
+                  Add Tool
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {resources.map((item, i) => (
-          <Card key={i} className="border-border/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 text-primary">
-                <item.icon className="h-6 w-6" />
-              </div>
-              <CardTitle className="font-serif text-xl">{item.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription className="text-base leading-relaxed">
-                {item.description}
-              </CardDescription>
-            </CardContent>
-          </Card>
+        {tools.map((item, i) => (
+          <a key={i} href={item.link}>
+            <Card className="border-border/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer h-full">
+              <CardHeader>
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                  <item.icon className="h-6 w-6" />
+                </div>
+                <CardTitle className="font-serif text-xl">{item.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-base leading-relaxed">
+                  {item.description}
+                </CardDescription>
+              </CardContent>
+            </Card>
+          </a>
         ))}
       </div>
     </section>

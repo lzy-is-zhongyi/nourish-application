@@ -25,6 +25,13 @@ const FATS = [
   { id: "cheese", label: "Cheese" },
 ];
 
+const STARCH = [
+  { id: "rice", label: "Rice" },
+  { id: "potato", label: "Potato" },
+  { id: "quinoa", label: "Quinoa" },
+  { id: "bread", label: "Whole Wheat Bread" },
+];
+
 const VITAMINS = [
   { id: "spinach", label: "Spinach (Vit A, K)" },
   { id: "berries", label: "Berries (Vit C)" },
@@ -38,6 +45,7 @@ export default function MealPlanPage() {
   const [selections, setSelections] = useState({
     proteins: [] as string[],
     fats: [] as string[],
+    starch: [] as string[],
     vitamins: [] as string[],
   });
   const [error, setError] = useState<string | null>(null);
@@ -56,12 +64,13 @@ export default function MealPlanPage() {
 
   const validateMeal = () => {
     const missing = [];
-    if (selections.proteins.length === 0) missing.push("protein");
-    if (selections.fats.length === 0) missing.push("healthy fats");
-    if (selections.vitamins.length === 0) missing.push("vitamins (vegetables/fruits)");
+    if (selections.proteins.length === 0) missing.push("proteins");
+    if (selections.fats.length === 0) missing.push("fats");
+    if (selections.starch.length === 0) missing.push("starch");
+    if (selections.vitamins.length === 0) missing.push("vitamins");
 
     if (missing.length > 0) {
-      setError(`Your meal is missing: ${missing.join(", ")}. A balanced meal helps nourish your body and mind. Please add at least one from each category.`);
+      setError(`You did not pick ${missing.join(", ")}. It is recommended to have this for a meal.`);
       return false;
     }
     setError(null);
@@ -70,6 +79,18 @@ export default function MealPlanPage() {
 
   const handleDoneMeal = () => {
     if (validateMeal()) {
+      // Save to local storage for "Past Meals" page
+      const newMeal = {
+        id: Date.now(),
+        type: mealType,
+        date: new Date().toISOString(),
+        selections: { ...selections },
+        feelingsBefore,
+        feelingsAfter,
+      };
+      const existing = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
+      localStorage.setItem("nourish_meals", JSON.stringify([newMeal, ...existing]));
+      
       setStep("record_after");
     }
   };
@@ -179,6 +200,22 @@ export default function MealPlanPage() {
                             id={item.id} 
                             checked={selections.proteins.includes(item.id)}
                             onCheckedChange={() => handleSelection("proteins", item.id)}
+                          />
+                          <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section>
+                    <h3 className="font-serif text-xl mb-4 text-primary">Starch</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {STARCH.map(item => (
+                        <div key={item.id} className="flex items-center space-x-2 p-3 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors">
+                          <Checkbox 
+                            id={item.id} 
+                            checked={selections.starch.includes(item.id)}
+                            onCheckedChange={() => handleSelection("starch", item.id)}
                           />
                           <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
                         </div>

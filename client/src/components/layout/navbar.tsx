@@ -10,8 +10,8 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/resources", label: "Resources" },
-    { href: "/journal", label: "Journal" },
-    { href: "/community", label: "Community" },
+    { href: "/past-meals", label: "Past Meals" },
+    { href: "/blogs", label: "Blogs" },
   ];
 
   return (
