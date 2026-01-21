@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BookOpen, Newspaper, Calendar, HeartPulse, Plus, Link as LinkIcon } from "lucide-react";
+import { useState, useEffect } from "react";
+import { BookOpen, Newspaper, Calendar, HeartPulse, Plus, Link as LinkIcon, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,51 +7,63 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 
 export function Resources() {
-  const [tools, setTools] = useState([
-    {
-      icon: BookOpen,
-      title: "Guided Journaling",
-      description: "Prompts designed to help you process emotions and reflect on your journey.",
-      link: "/journal"
-    },
-    {
-      icon: Newspaper,
-      title: "Blogs",
-      description: "Inspiring stories and professional advice to help you navigate your path to wellness.",
-      link: "/blogs"
-    },
-    {
-      icon: HeartPulse,
-      title: "Self-Care Tools",
-      description: "Practical exercises and mindfulness techniques for daily emotional regulation.",
-      link: "#"
-    },
-    {
-      icon: Calendar,
-      title: "Meal Planning",
-      description: "Gentle structure to help remove the anxiety around meal times.",
-      link: "/plan"
-    },
-  ]);
+  const [tools, setTools] = useState(() => {
+    const saved = localStorage.getItem("nourish_tools");
+    return saved ? JSON.parse(saved) : [
+      {
+        icon: "BookOpen",
+        title: "Guided Journaling",
+        description: "Prompts designed to help you process emotions and reflect on your journey.",
+        link: "/journal"
+      },
+      {
+        icon: "Newspaper",
+        title: "Blogs",
+        description: "Inspiring stories and professional advice to help you navigate your path to wellness.",
+        link: "/blogs"
+      },
+      {
+        icon: "HeartPulse",
+        title: "Self-Care Tools",
+        description: "Practical exercises and mindfulness techniques for daily emotional regulation.",
+        link: "#"
+      },
+      {
+        icon: "Calendar",
+        title: "Meal Planning",
+        description: "Gentle structure to help remove the anxiety around meal times.",
+        link: "/plan"
+      },
+    ];
+  });
 
   const [newTitle, setNewTitle] = useState("");
   const [newLink, setNewLink] = useState("");
 
   const handleAddTool = () => {
     const newTool = {
-      icon: LinkIcon,
+      icon: "LinkIcon",
       title: newTitle,
       description: "Community added resource.",
       link: newLink
     };
-    setTools([...tools, newTool]);
+    const updated = [...tools, newTool];
+    setTools(updated);
+    localStorage.setItem("nourish_tools", JSON.stringify(updated));
     setNewTitle("");
     setNewLink("");
   };
 
-  // Only allow "creator" (simulated via local state/hardcoded check) to add links
-  // Set to false for users (view only)
-  const isCreator = false; 
+  const iconMap: Record<string, any> = {
+    BookOpen,
+    Newspaper,
+    Calendar,
+    HeartPulse,
+    LinkIcon
+  };
+
+  // Re-enable creator mode for the user to add links
+  const isCreator = true; 
 
   return (
     <section className="py-24 container mx-auto px-4" id="resources">
@@ -93,23 +105,31 @@ export function Resources() {
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {tools.map((item, i) => (
-          <a key={i} href={item.link}>
-            <Card className="border-border/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer h-full">
-              <CardHeader>
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 text-primary">
-                  <item.icon className="h-6 w-6" />
-                </div>
-                <CardTitle className="font-serif text-xl">{item.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">
-                  {item.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </a>
-        ))}
+        {tools.map((item: any, i: number) => {
+          const Icon = iconMap[item.icon] || LinkIcon;
+          const isExternal = item.link.startsWith("http");
+          
+          return (
+            <a key={i} href={item.link} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
+              <Card className="border-border/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer h-full group">
+                <CardHeader>
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="font-serif text-xl">{item.title}</CardTitle>
+                    {isExternal && <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base leading-relaxed">
+                    {item.description}
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </a>
+          );
+        })}
       </div>
     </section>
   );
