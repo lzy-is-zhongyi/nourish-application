@@ -224,12 +224,12 @@ export default function MealPlanPage() {
                 <p className="text-muted-foreground">Select ingredients to nourish your body.</p>
               </div>
 
-              <div className="grid lg:grid-cols-2 gap-12 items-start">
-                {/* Visual Plate Helper */}
-                <div className="sticky top-24 space-y-6">
-                  <div className="relative aspect-square max-w-[400px] mx-auto">
+              <div className="flex flex-col md:flex-row gap-8 items-start relative">
+                {/* Visual Plate Helper - Fixed on the left for desktop, top for mobile */}
+                <div className="md:sticky md:top-24 w-full md:w-1/3 space-y-6">
+                  <div className="relative aspect-square w-full max-w-[300px] mx-auto">
                     {/* The Plate */}
-                    <div className="absolute inset-0 rounded-full bg-white shadow-2xl border-8 border-secondary/20 overflow-hidden">
+                    <div className="absolute inset-0 rounded-full bg-white shadow-2xl border-4 border-secondary/20 overflow-hidden">
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_0%,transparent_70%)]" />
                       
                       {/* Section Dividers */}
@@ -240,21 +240,25 @@ export default function MealPlanPage() {
 
                       {/* Layered Choices */}
                       <AnimatePresence>
-                        {selectedItems.map((item, idx) => {
+                        {selectedItems.map((item) => {
                           const Icon = item.icon;
                           
-                          // Base quadrant positions
+                          // Correct quadrant mapping
+                          // Top-Left: Vitamins (Vits usually half plate in healthy plate model, but we use 4 quadrants)
+                          // Top-Right: Starch
+                          // Bottom-Left: Proteins
+                          // Bottom-Right: Fats
                           let top = 0;
                           let left = 0;
                           
-                          if (item.category === "proteins") { top = 25; left = 25; }
+                          if (item.category === "vitamins") { top = 25; left = 25; }
                           if (item.category === "starch") { top = 25; left = 75; }
-                          if (item.category === "fats") { top = 75; left = 25; }
-                          if (item.category === "vitamins") { top = 75; left = 75; }
+                          if (item.category === "proteins") { top = 75; left = 25; }
+                          if (item.category === "fats") { top = 75; left = 75; }
 
-                          // Add jitter/offset based on index to prevent overlap
-                          const angle = (item.indexInCategory * 45) * (Math.PI / 180);
-                          const radius = item.indexInCategory > 0 ? 15 : 0;
+                          // Spiral offset based on index to prevent stacking
+                          const angle = (item.indexInCategory * 60) * (Math.PI / 180);
+                          const radius = item.indexInCategory > 0 ? 12 : 0;
                           const offsetX = Math.cos(angle) * radius;
                           const offsetY = Math.sin(angle) * radius;
 
@@ -264,17 +268,17 @@ export default function MealPlanPage() {
                               initial={{ scale: 0, opacity: 0, rotate: -20 }}
                               animate={{ scale: 1, opacity: 1, rotate: 0 }}
                               exit={{ scale: 0, opacity: 0 }}
-                              className="absolute flex flex-col items-center gap-1 z-10"
+                              className="absolute flex flex-col items-center z-10"
                               style={{ 
                                 top: `${top + offsetY}%`, 
                                 left: `${left + offsetX}%`,
                                 transform: 'translate(-50%, -50%)'
                               }}
                             >
-                              <div className="bg-primary/20 p-3 rounded-full text-primary shadow-sm">
-                                <Icon className="h-8 w-8" />
+                              <div className="bg-primary/20 p-2 rounded-full text-primary shadow-sm">
+                                <Icon className="h-6 w-6" />
                               </div>
-                              <span className="text-[10px] font-bold uppercase tracking-tighter text-center max-w-[60px] leading-tight text-foreground bg-white/60 px-1 rounded">
+                              <span className="text-[8px] font-bold uppercase tracking-tighter text-center max-w-[50px] leading-tight text-foreground bg-white/80 px-1 rounded mt-0.5">
                                 {item.label}
                               </span>
                             </motion.div>
@@ -284,136 +288,138 @@ export default function MealPlanPage() {
                       
                       {selectedItems.length === 0 && (
                         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30 flex-col gap-2">
-                          <Utensils className="h-12 w-12" />
-                          <p className="text-sm font-medium italic">Your plate is empty</p>
+                          <Utensils className="h-10 w-10" />
+                          <p className="text-xs font-medium italic">Plate is empty</p>
                         </div>
                       )}
                     </div>
                     
-                    {/* Nutritional Labels */}
-                    <div className="absolute top-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Proteins</div>
-                    <div className="absolute top-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Starch</div>
-                    <div className="absolute bottom-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Fats</div>
-                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Vitamins</div>
+                    {/* Nutritional Labels with improved placement */}
+                    <div className="absolute top-1 left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Vitamins</div>
+                    <div className="absolute top-1 right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Starch</div>
+                    <div className="absolute bottom-1 left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Proteins</div>
+                    <div className="absolute bottom-1 right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Fats</div>
                   </div>
                   
                   {error && (
                     <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive rounded-2xl">
                       <AlertCircle className="h-4 w-4" />
-                      <AlertDescription>{error}</AlertDescription>
+                      <AlertDescription className="text-xs">{error}</AlertDescription>
                     </Alert>
                   )}
                 </div>
 
-                {/* Selection Controls */}
-                <Card className="border-border/50 shadow-xl rounded-3xl overflow-hidden h-[600px] overflow-y-auto custom-scrollbar">
-                  <CardContent className="p-6 space-y-8">
-                    <section>
-                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Proteins</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {PROTEINS.map(item => (
-                          <div 
-                            key={item.id} 
-                            onClick={() => handleSelection("proteins", item.id)}
-                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
-                              selections.proteins.includes(item.id) 
-                              ? "bg-primary/10 border-primary shadow-sm" 
-                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
-                            }`}
-                          >
-                            <Checkbox 
-                              id={item.id} 
-                              checked={selections.proteins.includes(item.id)}
-                              className="pointer-events-none"
-                            />
-                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
-                            <item.icon className={`h-4 w-4 ${selections.proteins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
-                          </div>
-                        ))}
-                      </div>
-                    </section>
+                {/* Selection Controls - Full width scrollable content */}
+                <div className="w-full md:w-2/3 space-y-6">
+                  <Card className="border-border/50 shadow-xl rounded-3xl overflow-hidden">
+                    <CardContent className="p-6 space-y-8">
+                      <section>
+                        <h3 className="font-serif text-xl mb-4 text-primary">Proteins</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {PROTEINS.map(item => (
+                            <div 
+                              key={item.id} 
+                              onClick={() => handleSelection("proteins", item.id)}
+                              className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                                selections.proteins.includes(item.id) 
+                                ? "bg-primary/10 border-primary shadow-sm" 
+                                : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                              }`}
+                            >
+                              <Checkbox 
+                                id={item.id} 
+                                checked={selections.proteins.includes(item.id)}
+                                className="pointer-events-none"
+                              />
+                              <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium text-sm">{item.label}</Label>
+                              <item.icon className={`h-4 w-4 ${selections.proteins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                            </div>
+                          ))}
+                        </div>
+                      </section>
 
-                    <section>
-                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Starch</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {STARCH.map(item => (
-                          <div 
-                            key={item.id} 
-                            onClick={() => handleSelection("starch", item.id)}
-                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
-                              selections.starch.includes(item.id) 
-                              ? "bg-primary/10 border-primary shadow-sm" 
-                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
-                            }`}
-                          >
-                            <Checkbox 
-                              id={item.id} 
-                              checked={selections.starch.includes(item.id)}
-                              className="pointer-events-none"
-                            />
-                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
-                            <item.icon className={`h-4 w-4 ${selections.starch.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
-                          </div>
-                        ))}
-                      </div>
-                    </section>
+                      <section>
+                        <h3 className="font-serif text-xl mb-4 text-primary">Starch</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {STARCH.map(item => (
+                            <div 
+                              key={item.id} 
+                              onClick={() => handleSelection("starch", item.id)}
+                              className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                                selections.starch.includes(item.id) 
+                                ? "bg-primary/10 border-primary shadow-sm" 
+                                : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                              }`}
+                            >
+                              <Checkbox 
+                                id={item.id} 
+                                checked={selections.starch.includes(item.id)}
+                                className="pointer-events-none"
+                              />
+                              <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium text-sm">{item.label}</Label>
+                              <item.icon className={`h-4 w-4 ${selections.starch.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                            </div>
+                          ))}
+                        </div>
+                      </section>
 
-                    <section>
-                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Healthy Fats</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {FATS.map(item => (
-                          <div 
-                            key={item.id} 
-                            onClick={() => handleSelection("fats", item.id)}
-                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
-                              selections.fats.includes(item.id) 
-                              ? "bg-primary/10 border-primary shadow-sm" 
-                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
-                            }`}
-                          >
-                            <Checkbox 
-                              id={item.id} 
-                              checked={selections.fats.includes(item.id)}
-                              className="pointer-events-none"
-                            />
-                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
-                            <item.icon className={`h-4 w-4 ${selections.fats.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
-                          </div>
-                        ))}
-                      </div>
-                    </section>
+                      <section>
+                        <h3 className="font-serif text-xl mb-4 text-primary">Healthy Fats</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {FATS.map(item => (
+                            <div 
+                              key={item.id} 
+                              onClick={() => handleSelection("fats", item.id)}
+                              className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                                selections.fats.includes(item.id) 
+                                ? "bg-primary/10 border-primary shadow-sm" 
+                                : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                              }`}
+                            >
+                              <Checkbox 
+                                id={item.id} 
+                                checked={selections.fats.includes(item.id)}
+                                className="pointer-events-none"
+                              />
+                              <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium text-sm">{item.label}</Label>
+                              <item.icon className={`h-4 w-4 ${selections.fats.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                            </div>
+                          ))}
+                        </div>
+                      </section>
 
-                    <section>
-                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Vitamins & Fiber</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {VITAMINS.map(item => (
-                          <div 
-                            key={item.id} 
-                            onClick={() => handleSelection("vitamins", item.id)}
-                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
-                              selections.vitamins.includes(item.id) 
-                              ? "bg-primary/10 border-primary shadow-sm" 
-                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
-                            }`}
-                          >
-                            <Checkbox 
-                              id={item.id} 
-                              checked={selections.vitamins.includes(item.id)}
-                              className="pointer-events-none"
-                            />
-                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
-                            <item.icon className={`h-4 w-4 ${selections.vitamins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  </CardContent>
-                  <div className="p-6 sticky bottom-0 bg-white border-t border-border/50 z-30">
-                    <Button className="w-full h-12 rounded-full bg-primary" onClick={handleDoneMeal}>
-                      Done with my meal
-                    </Button>
-                  </div>
-                </Card>
+                      <section>
+                        <h3 className="font-serif text-xl mb-4 text-primary">Vitamins & Fiber</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {VITAMINS.map(item => (
+                            <div 
+                              key={item.id} 
+                              onClick={() => handleSelection("vitamins", item.id)}
+                              className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                                selections.vitamins.includes(item.id) 
+                                ? "bg-primary/10 border-primary shadow-sm" 
+                                : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                              }`}
+                            >
+                              <Checkbox 
+                                id={item.id} 
+                                checked={selections.vitamins.includes(item.id)}
+                                className="pointer-events-none"
+                              />
+                              <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium text-sm">{item.label}</Label>
+                              <item.icon className={`h-4 w-4 ${selections.vitamins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </CardContent>
+                    <div className="p-6 bg-white border-t border-border/50">
+                      <Button className="w-full h-12 rounded-full bg-primary" onClick={handleDoneMeal}>
+                        Done with my meal
+                      </Button>
+                    </div>
+                  </Card>
+                </div>
               </div>
             </motion.div>
           )}
