@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Leaf, Menu, X } from "lucide-react";
+import { Leaf, Menu, X, BookOpen, Newspaper } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -10,7 +10,8 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/past-meals", label: "Past Meals" },
-    { href: "/blogs", label: "Blogs" },
+    { href: "/journal", label: "Journal", icon: BookOpen },
+    { href: "/blogs", label: "Blogs", icon: Newspaper },
   ];
 
   return (
