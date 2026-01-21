@@ -19,7 +19,7 @@ export default function AuthPage() {
     // Mock authentication
     setTimeout(() => {
       setIsLoading(false);
-      setLocation("/");
+      setLocation("/plan"); // Redirect to plan page after login
     }, 1500);
   };
 
