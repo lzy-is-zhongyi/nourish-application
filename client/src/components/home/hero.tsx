@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Heart, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import heroImage from "@assets/generated_images/abstract_calming_watercolor_shapes_in_sage_and_peach.png";
 
 export function Hero() {
@@ -36,10 +37,36 @@ export function Hero() {
                   Start Your Journey
                 </Button>
               </Link>
-              <Button variant="outline" size="lg" className="rounded-full border-primary/20 text-foreground hover:bg-secondary/30 h-12 px-8 text-base group">
-                Learn More 
-                <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="lg" className="rounded-full border-primary/20 text-foreground hover:bg-secondary/30 h-12 px-8 text-base group">
+                    Learn More 
+                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-3xl sm:max-w-lg p-8">
+                  <DialogHeader>
+                    <DialogTitle className="font-serif text-3xl mb-4">Our Philosophy</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-6 text-muted-foreground leading-relaxed">
+                    <p>
+                      For many people, food planning tools do more harm than good. They focus on restriction, numbers, and “control” — often ignoring mental health, medical context, and recovery.
+                    </p>
+                    <p>
+                      We believe nutrition tools should:
+                    </p>
+                    <ul className="list-disc pl-5 space-y-2 text-foreground">
+                      <li>Support adequate nourishment</li>
+                      <li>Encourage balance, not perfection</li>
+                      <li>Be gentle, transparent, and ethical</li>
+                    </ul>
+                    <p className="pt-4 border-t border-border/50">
+                      This platform was designed to put <strong className="text-primary italic">wellbeing first</strong>.
+                    </p>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
 
             <div className="flex items-center gap-8 pt-8 text-sm text-muted-foreground">
@@ -69,7 +96,6 @@ export function Hero() {
               />
             </div>
             
-            {/* Floating Cards */}
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
