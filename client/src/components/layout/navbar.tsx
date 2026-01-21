@@ -1,9 +1,8 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Leaf, Menu, X, BookOpen, Newspaper, LogOut, User, PlusCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useLocation } from "wouter";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,12 +22,21 @@ export function Navbar() {
     setLocation("/");
   };
 
+  const handleLinkClick = (href: string) => {
+    setIsOpen(false);
+    if (!user && (href === "/plan" || href === "/past-meals" || href === "/journal")) {
+      setLocation("/auth");
+    } else {
+      setLocation(href);
+    }
+  };
+
   const links = [
     { href: "/", label: "Home" },
-    { href: "/plan", label: "Start a Meal", icon: PlusCircle },
-    { href: "/past-meals", label: "Past Meals" },
-    { href: "/journal", label: "Journal" },
-    { href: "/blogs", label: "Blogs" },
+    { href: "/plan", label: "Start a Meal", icon: PlusCircle, protected: true },
+    { href: "/past-meals", label: "Past Meals", protected: true },
+    { href: "/journal", label: "Journal", protected: true },
+    { href: "/blogs", label: "Blogs", protected: false },
   ];
 
   return (
@@ -46,16 +54,16 @@ export function Navbar() {
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
           {links.map((link) => (
-            <Link 
+            <button 
               key={link.href} 
-              href={link.href} 
+              onClick={() => handleLinkClick(link.href)}
               className={`text-sm font-medium transition-colors cursor-pointer flex items-center gap-1 ${
                 link.label === "Start a Meal" ? "text-primary hover:text-primary/80" : "text-muted-foreground hover:text-primary"
               }`}
             >
               {link.icon && <link.icon className="h-4 w-4" />}
               {link.label}
-            </Link>
+            </button>
           ))}
           
           {user ? (
@@ -100,17 +108,16 @@ export function Navbar() {
                   </div>
                 )}
                 {links.map((link) => (
-                  <Link 
+                  <button 
                     key={link.href} 
-                    href={link.href}
-                    className={`text-lg font-medium transition-colors cursor-pointer flex items-center gap-2 ${
+                    onClick={() => handleLinkClick(link.href)}
+                    className={`text-left text-lg font-medium transition-colors cursor-pointer flex items-center gap-2 ${
                       link.label === "Start a Meal" ? "text-primary" : "text-foreground hover:text-primary"
                     }`}
-                    onClick={() => setIsOpen(false)}
                   >
                     {link.icon && <link.icon className="h-5 w-5" />}
                     {link.label}
-                  </Link>
+                  </button>
                 ))}
                 {user ? (
                   <Button variant="destructive" className="w-full rounded-full" onClick={handleLogout}>

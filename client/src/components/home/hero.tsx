@@ -1,11 +1,28 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Heart, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import heroImage from "@assets/generated_images/abstract_calming_watercolor_shapes_in_sage_and_peach.png";
+import { useEffect, useState } from "react";
 
 export function Hero() {
+  const [, setLocation] = useLocation();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const session = localStorage.getItem("nourish_user_session");
+    setIsLoggedIn(!!session);
+  }, []);
+
+  const handleStartJourney = () => {
+    if (isLoggedIn) {
+      setLocation("/plan");
+    } else {
+      setLocation("/auth");
+    }
+  };
+
   return (
     <section className="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32">
       <div className="container mx-auto px-4">
@@ -32,11 +49,13 @@ export function Hero() {
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4">
-              <Link href="/auth">
-                <Button size="lg" className="rounded-full bg-primary text-white hover:bg-primary/90 h-12 px-8 text-base cursor-pointer">
-                  Start Your Journey
-                </Button>
-              </Link>
+              <Button 
+                size="lg" 
+                onClick={handleStartJourney}
+                className="rounded-full bg-primary text-white hover:bg-primary/90 h-12 px-8 text-base cursor-pointer"
+              >
+                Start Your Journey
+              </Button>
               
               <Dialog>
                 <DialogTrigger asChild>
