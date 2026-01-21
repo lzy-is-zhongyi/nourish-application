@@ -1,17 +1,33 @@
 import { Link } from "wouter";
-import { Leaf, Menu, X, BookOpen, Newspaper } from "lucide-react";
-import { useState } from "react";
+import { Leaf, Menu, X, BookOpen, Newspaper, LogOut, User } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useLocation } from "wouter";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    const session = localStorage.getItem("nourish_user_session");
+    if (session) {
+      setUser(JSON.parse(session));
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("nourish_user_session");
+    setUser(null);
+    setLocation("/");
+  };
 
   const links = [
     { href: "/", label: "Home" },
     { href: "/past-meals", label: "Past Meals" },
-    { href: "/journal", label: "Journal", icon: BookOpen },
-    { href: "/blogs", label: "Blogs", icon: Newspaper },
+    { href: "/journal", label: "Journal" },
+    { href: "/blogs", label: "Blogs" },
   ];
 
   return (
@@ -37,9 +53,30 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-            Get Support
-          </Button>
+          
+          {user ? (
+            <div className="flex items-center gap-4 border-l pl-8 border-border/50">
+              <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                <User className="h-4 w-4" />
+                <span>{user.name}</span>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleLogout}
+                className="text-muted-foreground hover:text-destructive flex items-center gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </div>
+          ) : (
+            <Link href="/auth">
+              <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
+                Get Support
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Mobile Nav */}
@@ -52,6 +89,12 @@ export function Navbar() {
             </SheetTrigger>
             <SheetContent>
               <div className="flex flex-col gap-6 mt-10">
+                {user && (
+                  <div className="pb-4 border-b border-border/50 mb-2">
+                    <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Signed in as</p>
+                    <p className="font-serif text-lg font-bold">{user.name}</p>
+                  </div>
+                )}
                 {links.map((link) => (
                   <Link 
                     key={link.href} 
@@ -62,7 +105,15 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                <Button className="w-full bg-primary rounded-full">Get Support</Button>
+                {user ? (
+                  <Button variant="destructive" className="w-full rounded-full" onClick={handleLogout}>
+                    Logout
+                  </Button>
+                ) : (
+                  <Link href="/auth" onClick={() => setIsOpen(false)}>
+                    <Button className="w-full bg-primary rounded-full">Get Support</Button>
+                  </Link>
+                )}
               </div>
             </SheetContent>
           </Sheet>

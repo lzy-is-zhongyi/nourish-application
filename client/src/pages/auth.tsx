@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -6,21 +6,69 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Leaf, ArrowLeft } from "lucide-react";
+import { Leaf, ArrowLeft, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("login");
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Form states
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [signupName, setSignupName] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Mock authentication
+    setError(null);
+
+    // Get registered users from localStorage
+    const users = JSON.parse(localStorage.getItem("nourish_users") || "[]");
+    const userExists = users.find((u: any) => u.email === loginEmail);
+
+    setTimeout(() => {
+      if (!userExists) {
+        setError("This email is not registered. Please sign up first.");
+        setActiveTab("signup");
+        setIsLoading(false);
+      } else {
+        // Mock successful login
+        localStorage.setItem("nourish_user_session", JSON.stringify(userExists));
+        setIsLoading(false);
+        setLocation("/plan");
+      }
+    }, 1000);
+  };
+
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    const users = JSON.parse(localStorage.getItem("nourish_users") || "[]");
+    
+    if (users.find((u: any) => u.email === signupEmail)) {
+      setError("This email is already registered. Please login.");
+      setActiveTab("login");
+      setIsLoading(false);
+      return;
+    }
+
+    const newUser = { name: signupName, email: signupEmail };
+    users.push(newUser);
+    localStorage.setItem("nourish_users", JSON.stringify(users));
+    localStorage.setItem("nourish_user_session", JSON.stringify(newUser));
+
     setTimeout(() => {
       setIsLoading(false);
-      setLocation("/plan"); // Redirect to plan page after login
-    }, 1500);
+      setLocation("/plan");
+    }, 1000);
   };
 
   return (
@@ -43,27 +91,52 @@ export default function AuthPage() {
           <p className="text-muted-foreground italic text-sm">Your journey to healing starts here.</p>
         </div>
 
-        <Tabs defaultValue="login" className="w-full">
+        {error && (
+          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-6">
+            <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive rounded-2xl">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Notice</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          </motion.div>
+        )}
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-4 bg-secondary/50 rounded-full p-1 h-12">
             <TabsTrigger value="login" className="rounded-full data-[state=active]:bg-white data-[state=active]:shadow-sm">Login</TabsTrigger>
             <TabsTrigger value="signup" className="rounded-full data-[state=active]:bg-white data-[state=active]:shadow-sm">Sign Up</TabsTrigger>
           </TabsList>
 
           <TabsContent value="login">
-            <Card className="border-border/50 shadow-xl shadow-primary/5">
+            <Card className="border-border/50 shadow-xl shadow-primary/5 rounded-3xl overflow-hidden">
               <CardHeader>
                 <CardTitle className="font-serif">Login</CardTitle>
                 <CardDescription>Enter your email to access your journey.</CardDescription>
               </CardHeader>
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleLogin}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" placeholder="name@example.com" required className="rounded-xl border-border/50 focus-visible:ring-primary/20" />
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="name@example.com" 
+                      required 
+                      className="rounded-xl border-border/50 focus-visible:ring-primary/20"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="password">Password</Label>
-                    <Input id="password" type="password" required className="rounded-xl border-border/50 focus-visible:ring-primary/20" />
+                    <Input 
+                      id="password" 
+                      type="password" 
+                      required 
+                      className="rounded-xl border-border/50 focus-visible:ring-primary/20"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                    />
                   </div>
                 </CardContent>
                 <CardFooter>
@@ -76,24 +149,46 @@ export default function AuthPage() {
           </TabsContent>
 
           <TabsContent value="signup">
-            <Card className="border-border/50 shadow-xl shadow-primary/5">
+            <Card className="border-border/50 shadow-xl shadow-primary/5 rounded-3xl overflow-hidden">
               <CardHeader>
                 <CardTitle className="font-serif">Create an Account</CardTitle>
                 <CardDescription>Start your recovery journey today.</CardDescription>
               </CardHeader>
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSignup}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="signup-name">Name</Label>
-                    <Input id="signup-name" placeholder="How should we call you?" required className="rounded-xl border-border/50 focus-visible:ring-primary/20" />
+                    <Input 
+                      id="signup-name" 
+                      placeholder="How should we call you?" 
+                      required 
+                      className="rounded-xl border-border/50 focus-visible:ring-primary/20"
+                      value={signupName}
+                      onChange={(e) => setSignupName(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
-                    <Input id="signup-email" type="email" placeholder="name@example.com" required className="rounded-xl border-border/50 focus-visible:ring-primary/20" />
+                    <Input 
+                      id="signup-email" 
+                      type="email" 
+                      placeholder="name@example.com" 
+                      required 
+                      className="rounded-xl border-border/50 focus-visible:ring-primary/20"
+                      value={signupEmail}
+                      onChange={(e) => setSignupEmail(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
-                    <Input id="signup-password" type="password" required className="rounded-xl border-border/50 focus-visible:ring-primary/20" />
+                    <Input 
+                      id="signup-password" 
+                      type="password" 
+                      required 
+                      className="rounded-xl border-border/50 focus-visible:ring-primary/20"
+                      value={signupPassword}
+                      onChange={(e) => setSignupPassword(e.target.value)}
+                    />
                   </div>
                 </CardContent>
                 <CardFooter>
