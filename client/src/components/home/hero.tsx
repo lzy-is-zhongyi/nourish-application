@@ -17,7 +17,7 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="flex flex-col gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/50 w-fit text-sm font-medium text-primary-foreground/80 text-foreground">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 w-fit text-sm font-medium text-primary">
               <Sun className="h-4 w-4 text-primary" />
               <span>A safe space for recovery</span>
             </div>
