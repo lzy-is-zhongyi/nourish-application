@@ -1,4 +1,4 @@
-import { BookOpen, Users, Phone, Calendar } from "lucide-react";
+import { BookOpen, Newspaper, Calendar, HeartPulse } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export function Resources() {
@@ -9,14 +9,14 @@ export function Resources() {
       description: "Prompts designed to help you process emotions and reflect on your journey.",
     },
     {
-      icon: Users,
-      title: "Community Circles",
-      description: "Join safe, moderated support groups with others who understand.",
+      icon: Newspaper,
+      title: "Recovery Blog",
+      description: "Inspiring stories and professional advice to help you navigate your path to wellness.",
     },
     {
-      icon: Phone,
-      title: "Crisis Support",
-      description: "24/7 access to professional helpline when you need immediate assistance.",
+      icon: HeartPulse,
+      title: "Self-Care Tools",
+      description: "Practical exercises and mindfulness techniques for daily emotional regulation.",
     },
     {
       icon: Calendar,

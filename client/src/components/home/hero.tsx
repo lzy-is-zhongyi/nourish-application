@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Heart, Shield, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import heroImage from "@assets/generated_images/abstract_calming_watercolor_shapes_in_sage_and_peach.png";
 
 export function Hero() {
@@ -30,9 +31,11 @@ export function Hero() {
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4">
-              <Button size="lg" className="rounded-full bg-primary text-white hover:bg-primary/90 h-12 px-8 text-base">
-                Start Your Journey
-              </Button>
+              <Link href="/auth">
+                <Button size="lg" className="rounded-full bg-primary text-white hover:bg-primary/90 h-12 px-8 text-base cursor-pointer">
+                  Start Your Journey
+                </Button>
+              </Link>
               <Button variant="outline" size="lg" className="rounded-full border-primary/20 text-foreground hover:bg-secondary/30 h-12 px-8 text-base group">
                 Learn More 
                 <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
