@@ -119,14 +119,16 @@ export default function MealPlanPage() {
     setStep("complete");
   };
 
-  // Helper to get selected items with their icons
+  // Helper to get selected items with their icons and offset within category
   const getSelectedItems = () => {
     const allSelected: any[] = [];
     Object.entries(selections).forEach(([category, ids]) => {
       const categoryItems = CATEGORIES[category as keyof typeof CATEGORIES];
-      ids.forEach(id => {
+      ids.forEach((id, idx) => {
         const item = categoryItems.find(i => i.id === id);
-        if (item) allSelected.push({ ...item, category });
+        if (item) {
+          allSelected.push({ ...item, category, indexInCategory: idx });
+        }
       });
     });
     return allSelected;
@@ -240,12 +242,21 @@ export default function MealPlanPage() {
                       <AnimatePresence>
                         {selectedItems.map((item, idx) => {
                           const Icon = item.icon;
-                          // Position based on category
-                          let position = "";
-                          if (item.category === "proteins") position = "top-1/4 left-1/4";
-                          if (item.category === "starch") position = "top-1/4 right-1/4";
-                          if (item.category === "fats") position = "bottom-1/4 left-1/4";
-                          if (item.category === "vitamins") position = "bottom-1/4 right-1/4";
+                          
+                          // Base quadrant positions
+                          let top = 0;
+                          let left = 0;
+                          
+                          if (item.category === "proteins") { top = 25; left = 25; }
+                          if (item.category === "starch") { top = 25; left = 75; }
+                          if (item.category === "fats") { top = 75; left = 25; }
+                          if (item.category === "vitamins") { top = 75; left = 75; }
+
+                          // Add jitter/offset based on index to prevent overlap
+                          const angle = (item.indexInCategory * 45) * (Math.PI / 180);
+                          const radius = item.indexInCategory > 0 ? 15 : 0;
+                          const offsetX = Math.cos(angle) * radius;
+                          const offsetY = Math.sin(angle) * radius;
 
                           return (
                             <motion.div
@@ -253,12 +264,17 @@ export default function MealPlanPage() {
                               initial={{ scale: 0, opacity: 0, rotate: -20 }}
                               animate={{ scale: 1, opacity: 1, rotate: 0 }}
                               exit={{ scale: 0, opacity: 0 }}
-                              className={`absolute ${position} -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-10`}
+                              className="absolute flex flex-col items-center gap-1 z-10"
+                              style={{ 
+                                top: `${top + offsetY}%`, 
+                                left: `${left + offsetX}%`,
+                                transform: 'translate(-50%, -50%)'
+                              }}
                             >
-                              <div className="bg-primary/20 p-3 rounded-full text-primary">
+                              <div className="bg-primary/20 p-3 rounded-full text-primary shadow-sm">
                                 <Icon className="h-8 w-8" />
                               </div>
-                              <span className="text-[10px] font-bold uppercase tracking-tighter text-center max-w-[60px] leading-tight">
+                              <span className="text-[10px] font-bold uppercase tracking-tighter text-center max-w-[60px] leading-tight text-foreground bg-white/60 px-1 rounded">
                                 {item.label}
                               </span>
                             </motion.div>
@@ -275,10 +291,10 @@ export default function MealPlanPage() {
                     </div>
                     
                     {/* Nutritional Labels */}
-                    <div className="absolute top-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Proteins</div>
-                    <div className="absolute top-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Starch</div>
-                    <div className="absolute bottom-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Fats</div>
-                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Vitamins</div>
+                    <div className="absolute top-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Proteins</div>
+                    <div className="absolute top-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Starch</div>
+                    <div className="absolute bottom-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Fats</div>
+                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/40 px-2 py-1 rounded-full">Vitamins</div>
                   </div>
                   
                   {error && (
