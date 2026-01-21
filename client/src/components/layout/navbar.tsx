@@ -9,7 +9,6 @@ export function Navbar() {
 
   const links = [
     { href: "/", label: "Home" },
-    { href: "/resources", label: "Resources" },
     { href: "/past-meals", label: "Past Meals" },
     { href: "/blogs", label: "Blogs" },
   ];

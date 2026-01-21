@@ -1,7 +1,6 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Hero } from "@/components/home/hero";
 import { DailyCheckIn } from "@/components/home/daily-check-in";
-import { Resources } from "@/components/home/resources";
 
 export default function Home() {
   return (
@@ -10,7 +9,6 @@ export default function Home() {
       <main>
         <Hero />
         <DailyCheckIn />
-        <Resources />
       </main>
       
       <footer className="bg-white border-t border-border/40 py-12 mt-12">
