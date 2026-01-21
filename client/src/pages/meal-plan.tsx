@@ -16,6 +16,9 @@ const PROTEINS = [
   { id: "beans", label: "Legumes / Beans" },
   { id: "fish", label: "Fish" },
   { id: "eggs", label: "Eggs" },
+  { id: "turkey", label: "Turkey" },
+  { id: "tempeh", label: "Tempeh" },
+  { id: "lentils", label: "Lentils" },
 ];
 
 const FATS = [
@@ -23,6 +26,9 @@ const FATS = [
   { id: "nuts", label: "Nuts & Seeds" },
   { id: "olive_oil", label: "Olive Oil" },
   { id: "cheese", label: "Cheese" },
+  { id: "butter", label: "Butter" },
+  { id: "coconut_oil", label: "Coconut Oil" },
+  { id: "greek_yogurt", label: "Greek Yogurt (Full Fat)" },
 ];
 
 const STARCH = [
@@ -30,6 +36,10 @@ const STARCH = [
   { id: "potato", label: "Potato" },
   { id: "quinoa", label: "Quinoa" },
   { id: "bread", label: "Whole Wheat Bread" },
+  { id: "oats", label: "Oats" },
+  { id: "pasta", label: "Pasta" },
+  { id: "sweet_potato", label: "Sweet Potato" },
+  { id: "couscous", label: "Couscous" },
 ];
 
 const VITAMINS = [
@@ -37,6 +47,10 @@ const VITAMINS = [
   { id: "berries", label: "Berries (Vit C)" },
   { id: "carrots", label: "Carrots (Beta Carotene)" },
   { id: "broccoli", label: "Broccoli (Vit C, K)" },
+  { id: "bell_pepper", label: "Bell Pepper" },
+  { id: "kale", label: "Kale" },
+  { id: "apple", label: "Apple" },
+  { id: "orange", label: "Orange" },
 ];
 
 export default function MealPlanPage() {
@@ -79,20 +93,24 @@ export default function MealPlanPage() {
 
   const handleDoneMeal = () => {
     if (validateMeal()) {
-      // Save to local storage for "Past Meals" page
-      const newMeal = {
-        id: Date.now(),
-        type: mealType,
-        date: new Date().toISOString(),
-        selections: { ...selections },
-        feelingsBefore,
-        feelingsAfter,
-      };
-      const existing = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
-      localStorage.setItem("nourish_meals", JSON.stringify([newMeal, ...existing]));
-      
       setStep("record_after");
     }
+  };
+
+  const handleFinishRecording = () => {
+    // Save to local storage for "Past Meals" page including after feelings
+    const newMeal = {
+      id: Date.now(),
+      type: mealType,
+      date: new Date().toISOString(),
+      selections: { ...selections },
+      feelingsBefore,
+      feelingsAfter,
+    };
+    const existing = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
+    localStorage.setItem("nourish_meals", JSON.stringify([newMeal, ...existing]));
+    
+    setStep("complete");
   };
 
   return (
@@ -284,7 +302,7 @@ export default function MealPlanPage() {
                   />
                   <Button 
                     className="w-full h-12 rounded-full bg-primary"
-                    onClick={() => setStep("complete")}
+                    onClick={handleFinishRecording}
                   >
                     Finish Recording
                   </Button>

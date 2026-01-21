@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Leaf, Menu, X, BookOpen, Newspaper, LogOut, User } from "lucide-react";
+import { Leaf, Menu, X, BookOpen, Newspaper, LogOut, User, PlusCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -25,6 +25,7 @@ export function Navbar() {
 
   const links = [
     { href: "/", label: "Home" },
+    { href: "/plan", label: "Start a Meal", icon: PlusCircle },
     { href: "/past-meals", label: "Past Meals" },
     { href: "/journal", label: "Journal" },
     { href: "/blogs", label: "Blogs" },
@@ -48,8 +49,11 @@ export function Navbar() {
             <Link 
               key={link.href} 
               href={link.href} 
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              className={`text-sm font-medium transition-colors cursor-pointer flex items-center gap-1 ${
+                link.label === "Start a Meal" ? "text-primary hover:text-primary/80" : "text-muted-foreground hover:text-primary"
+              }`}
             >
+              {link.icon && <link.icon className="h-4 w-4" />}
               {link.label}
             </Link>
           ))}
@@ -99,9 +103,12 @@ export function Navbar() {
                   <Link 
                     key={link.href} 
                     href={link.href}
-                    className="text-lg font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
+                    className={`text-lg font-medium transition-colors cursor-pointer flex items-center gap-2 ${
+                      link.label === "Start a Meal" ? "text-primary" : "text-foreground hover:text-primary"
+                    }`}
                     onClick={() => setIsOpen(false)}
                   >
+                    {link.icon && <link.icon className="h-5 w-5" />}
                     {link.label}
                   </Link>
                 ))}
