@@ -26,7 +26,8 @@ export function Resources() {
         icon: "HeartPulse",
         title: "Self-Care Tools",
         description: "Practical exercises and mindfulness techniques for daily emotional regulation.",
-        link: "#"
+        link: "#",
+        subTools: [] // Nested items will be stored here
       },
       {
         icon: "Calendar",
@@ -39,15 +40,24 @@ export function Resources() {
 
   const [newTitle, setNewTitle] = useState("");
   const [newLink, setNewLink] = useState("");
+  const [showSubTools, setShowSubTools] = useState(false);
 
   const handleAddTool = () => {
-    const newTool = {
-      icon: "LinkIcon",
+    const newSubTool = {
       title: newTitle,
-      description: "Community added resource.",
       link: newLink
     };
-    const updated = [...tools, newTool];
+    
+    const updated = tools.map((tool: any) => {
+      if (tool.title === "Self-Care Tools") {
+        return {
+          ...tool,
+          subTools: [...(tool.subTools || []), newSubTool]
+        };
+      }
+      return tool;
+    });
+    
     setTools(updated);
     localStorage.setItem("nourish_tools", JSON.stringify(updated));
     setNewTitle("");
@@ -62,7 +72,6 @@ export function Resources() {
     LinkIcon
   };
 
-  // Re-enable creator mode for the user to add links
   const isCreator = true; 
 
   return (
@@ -84,7 +93,8 @@ export function Resources() {
             </DialogTrigger>
             <DialogContent className="rounded-3xl">
               <DialogHeader>
-                <DialogTitle className="font-serif text-2xl">Add New Resource</DialogTitle>
+                <DialogTitle className="font-serif text-2xl">Add New Self-Care Link</DialogTitle>
+                <CardDescription>This link will be added to the Self-Care Tools section.</CardDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
@@ -96,7 +106,7 @@ export function Resources() {
                   <Input value={newLink} onChange={(e) => setNewLink(e.target.value)} placeholder="https://..." className="rounded-xl" />
                 </div>
                 <Button className="w-full rounded-full" onClick={handleAddTool} disabled={!newTitle || !newLink}>
-                  Add Tool
+                  Add to Self-Care
                 </Button>
               </div>
             </DialogContent>
@@ -107,8 +117,53 @@ export function Resources() {
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {tools.map((item: any, i: number) => {
           const Icon = iconMap[item.icon] || LinkIcon;
-          const isExternal = item.link.startsWith("http");
+          const isExternal = item.link && item.link.startsWith("http");
+          const hasSubTools = item.subTools && item.subTools.length > 0;
           
+          if (item.title === "Self-Care Tools") {
+            return (
+              <Card key={i} className="border-border/50 bg-white/50 backdrop-blur-sm h-full flex flex-col">
+                <CardHeader>
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <CardTitle className="font-serif text-xl">{item.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="flex-1 space-y-4">
+                  <CardDescription className="text-base leading-relaxed">
+                    {item.description}
+                  </CardDescription>
+                  
+                  {hasSubTools && (
+                    <div className="pt-4 border-t border-border/50 space-y-2">
+                      <p className="text-xs font-bold uppercase tracking-widest text-primary/70">Your Resources</p>
+                      <div className="space-y-1">
+                        {item.subTools.map((sub: any, idx: number) => (
+                          <a 
+                            key={idx} 
+                            href={sub.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-between p-2 rounded-lg hover:bg-primary/5 text-sm group transition-colors"
+                          >
+                            <span className="font-medium group-hover:text-primary transition-colors">{sub.title}</span>
+                            <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {!hasSubTools && (
+                    <p className="text-sm italic text-muted-foreground pt-4 border-t border-border/50 text-center">
+                      No custom tools added yet.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          }
+
           return (
             <a key={i} href={item.link} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
               <Card className="border-border/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer h-full group">
