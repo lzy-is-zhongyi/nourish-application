@@ -6,52 +6,59 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2, Utensils, Heart, ArrowRight } from "lucide-react";
+import { AlertCircle, CheckCircle2, Utensils, Heart, ArrowRight, Soup, Drumstick, Salad, Wheat, Fish, Coffee, Pizza, Croissant } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Textarea } from "@/components/ui/textarea";
 
 const PROTEINS = [
-  { id: "chicken", label: "Chicken Breast" },
-  { id: "tofu", label: "Tofu" },
-  { id: "beans", label: "Legumes / Beans" },
-  { id: "fish", label: "Fish" },
-  { id: "eggs", label: "Eggs" },
-  { id: "turkey", label: "Turkey" },
-  { id: "tempeh", label: "Tempeh" },
-  { id: "lentils", label: "Lentils" },
+  { id: "chicken", label: "Chicken Breast", icon: Drumstick },
+  { id: "tofu", label: "Tofu", icon: Soup },
+  { id: "beans", label: "Legumes / Beans", icon: Soup },
+  { id: "fish", label: "Fish", icon: Fish },
+  { id: "eggs", label: "Eggs", icon: Utensils },
+  { id: "turkey", label: "Turkey", icon: Drumstick },
+  { id: "tempeh", label: "Tempeh", icon: Soup },
+  { id: "lentils", label: "Lentils", icon: Soup },
 ];
 
 const FATS = [
-  { id: "avocado", label: "Avocado" },
-  { id: "nuts", label: "Nuts & Seeds" },
-  { id: "olive_oil", label: "Olive Oil" },
-  { id: "cheese", label: "Cheese" },
-  { id: "butter", label: "Butter" },
-  { id: "coconut_oil", label: "Coconut Oil" },
-  { id: "greek_yogurt", label: "Greek Yogurt (Full Fat)" },
+  { id: "avocado", label: "Avocado", icon: Salad },
+  { id: "nuts", label: "Nuts & Seeds", icon: Soup },
+  { id: "olive_oil", label: "Olive Oil", icon: Utensils },
+  { id: "cheese", label: "Cheese", icon: Pizza },
+  { id: "butter", label: "Butter", icon: Croissant },
+  { id: "coconut_oil", label: "Coconut Oil", icon: Utensils },
+  { id: "greek_yogurt", label: "Greek Yogurt (Full Fat)", icon: Coffee },
 ];
 
 const STARCH = [
-  { id: "rice", label: "Rice" },
-  { id: "potato", label: "Potato" },
-  { id: "quinoa", label: "Quinoa" },
-  { id: "bread", label: "Whole Wheat Bread" },
-  { id: "oats", label: "Oats" },
-  { id: "pasta", label: "Pasta" },
-  { id: "sweet_potato", label: "Sweet Potato" },
-  { id: "couscous", label: "Couscous" },
+  { id: "rice", label: "Rice", icon: Wheat },
+  { id: "potato", label: "Potato", icon: Salad },
+  { id: "quinoa", label: "Quinoa", icon: Wheat },
+  { id: "bread", label: "Whole Wheat Bread", icon: Croissant },
+  { id: "oats", label: "Oats", icon: Coffee },
+  { id: "pasta", label: "Pasta", icon: Wheat },
+  { id: "sweet_potato", label: "Sweet Potato", icon: Salad },
+  { id: "couscous", label: "Couscous", icon: Wheat },
 ];
 
 const VITAMINS = [
-  { id: "spinach", label: "Spinach (Vit A, K)" },
-  { id: "berries", label: "Berries (Vit C)" },
-  { id: "carrots", label: "Carrots (Beta Carotene)" },
-  { id: "broccoli", label: "Broccoli (Vit C, K)" },
-  { id: "bell_pepper", label: "Bell Pepper" },
-  { id: "kale", label: "Kale" },
-  { id: "apple", label: "Apple" },
-  { id: "orange", label: "Orange" },
+  { id: "spinach", label: "Spinach (Vit A, K)", icon: Salad },
+  { id: "berries", label: "Berries (Vit C)", icon: Salad },
+  { id: "carrots", label: "Carrots (Beta Carotene)", icon: Salad },
+  { id: "broccoli", label: "Broccoli (Vit C, K)", icon: Salad },
+  { id: "bell_pepper", label: "Bell Pepper", icon: Salad },
+  { id: "kale", label: "Kale", icon: Salad },
+  { id: "apple", label: "Apple", icon: Salad },
+  { id: "orange", label: "Orange", icon: Salad },
 ];
+
+const CATEGORIES = {
+  proteins: PROTEINS,
+  fats: FATS,
+  starch: STARCH,
+  vitamins: VITAMINS
+};
 
 export default function MealPlanPage() {
   const [step, setStep] = useState<"type" | "build" | "record_before" | "record_after" | "complete">("type");
@@ -98,7 +105,6 @@ export default function MealPlanPage() {
   };
 
   const handleFinishRecording = () => {
-    // Save to local storage for "Past Meals" page including after feelings
     const newMeal = {
       id: Date.now(),
       type: mealType,
@@ -113,10 +119,25 @@ export default function MealPlanPage() {
     setStep("complete");
   };
 
+  // Helper to get selected items with their icons
+  const getSelectedItems = () => {
+    const allSelected: any[] = [];
+    Object.entries(selections).forEach(([category, ids]) => {
+      const categoryItems = CATEGORIES[category as keyof typeof CATEGORIES];
+      ids.forEach(id => {
+        const item = categoryItems.find(i => i.id === id);
+        if (item) allSelected.push({ ...item, category });
+      });
+    });
+    return allSelected;
+  };
+
+  const selectedItems = getSelectedItems();
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="container mx-auto px-4 py-12 max-w-2xl">
+      <main className="container mx-auto px-4 py-12 max-w-4xl">
         <AnimatePresence mode="wait">
           {step === "type" && (
             <motion.div
@@ -124,6 +145,7 @@ export default function MealPlanPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              className="max-w-2xl mx-auto"
             >
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="text-center">
@@ -162,6 +184,7 @@ export default function MealPlanPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              className="max-w-2xl mx-auto"
             >
               <Card className="border-border/50 shadow-lg">
                 <CardHeader>
@@ -192,92 +215,190 @@ export default function MealPlanPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="space-y-6"
+              className="space-y-8"
             >
               <div className="text-center space-y-2">
                 <h2 className="text-3xl font-serif font-bold capitalize">Building your {mealType}</h2>
                 <p className="text-muted-foreground">Select ingredients to nourish your body.</p>
               </div>
 
-              {error && (
-                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Balance Check</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+              <div className="grid lg:grid-cols-2 gap-12 items-start">
+                {/* Visual Plate Helper */}
+                <div className="sticky top-24 space-y-6">
+                  <div className="relative aspect-square max-w-[400px] mx-auto">
+                    {/* The Plate */}
+                    <div className="absolute inset-0 rounded-full bg-white shadow-2xl border-8 border-secondary/20 overflow-hidden">
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_0%,transparent_70%)]" />
+                      
+                      {/* Section Dividers */}
+                      <div className="absolute inset-0 opacity-10 pointer-events-none">
+                        <div className="absolute top-1/2 left-0 right-0 h-px bg-foreground" />
+                        <div className="absolute top-0 bottom-0 left-1/2 w-px bg-foreground" />
+                      </div>
 
-              <Card className="border-border/50">
-                <CardContent className="p-6 space-y-8">
-                  <section>
-                    <h3 className="font-serif text-xl mb-4 text-primary">Proteins</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {PROTEINS.map(item => (
-                        <div key={item.id} className="flex items-center space-x-2 p-3 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors">
-                          <Checkbox 
-                            id={item.id} 
-                            checked={selections.proteins.includes(item.id)}
-                            onCheckedChange={() => handleSelection("proteins", item.id)}
-                          />
-                          <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
+                      {/* Layered Choices */}
+                      <AnimatePresence>
+                        {selectedItems.map((item, idx) => {
+                          const Icon = item.icon;
+                          // Position based on category
+                          let position = "";
+                          if (item.category === "proteins") position = "top-1/4 left-1/4";
+                          if (item.category === "starch") position = "top-1/4 right-1/4";
+                          if (item.category === "fats") position = "bottom-1/4 left-1/4";
+                          if (item.category === "vitamins") position = "bottom-1/4 right-1/4";
+
+                          return (
+                            <motion.div
+                              key={`${item.category}-${item.id}`}
+                              initial={{ scale: 0, opacity: 0, rotate: -20 }}
+                              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                              exit={{ scale: 0, opacity: 0 }}
+                              className={`absolute ${position} -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 z-10`}
+                            >
+                              <div className="bg-primary/20 p-3 rounded-full text-primary">
+                                <Icon className="h-8 w-8" />
+                              </div>
+                              <span className="text-[10px] font-bold uppercase tracking-tighter text-center max-w-[60px] leading-tight">
+                                {item.label}
+                              </span>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
+                      
+                      {selectedItems.length === 0 && (
+                        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30 flex-col gap-2">
+                          <Utensils className="h-12 w-12" />
+                          <p className="text-sm font-medium italic">Your plate is empty</p>
                         </div>
-                      ))}
+                      )}
                     </div>
-                  </section>
+                    
+                    {/* Nutritional Labels */}
+                    <div className="absolute top-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Proteins</div>
+                    <div className="absolute top-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Starch</div>
+                    <div className="absolute bottom-4 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Fats</div>
+                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Vitamins</div>
+                  </div>
+                  
+                  {error && (
+                    <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive rounded-2xl">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+                </div>
 
-                  <section>
-                    <h3 className="font-serif text-xl mb-4 text-primary">Starch</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {STARCH.map(item => (
-                        <div key={item.id} className="flex items-center space-x-2 p-3 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors">
-                          <Checkbox 
-                            id={item.id} 
-                            checked={selections.starch.includes(item.id)}
-                            onCheckedChange={() => handleSelection("starch", item.id)}
-                          />
-                          <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                {/* Selection Controls */}
+                <Card className="border-border/50 shadow-xl rounded-3xl overflow-hidden h-[600px] overflow-y-auto custom-scrollbar">
+                  <CardContent className="p-6 space-y-8">
+                    <section>
+                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Proteins</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {PROTEINS.map(item => (
+                          <div 
+                            key={item.id} 
+                            onClick={() => handleSelection("proteins", item.id)}
+                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                              selections.proteins.includes(item.id) 
+                              ? "bg-primary/10 border-primary shadow-sm" 
+                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                            }`}
+                          >
+                            <Checkbox 
+                              id={item.id} 
+                              checked={selections.proteins.includes(item.id)}
+                              className="pointer-events-none"
+                            />
+                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
+                            <item.icon className={`h-4 w-4 ${selections.proteins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
 
-                  <section>
-                    <h3 className="font-serif text-xl mb-4 text-primary">Healthy Fats</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {FATS.map(item => (
-                        <div key={item.id} className="flex items-center space-x-2 p-3 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors">
-                          <Checkbox 
-                            id={item.id} 
-                            checked={selections.fats.includes(item.id)}
-                            onCheckedChange={() => handleSelection("fats", item.id)}
-                          />
-                          <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                    <section>
+                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Starch</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {STARCH.map(item => (
+                          <div 
+                            key={item.id} 
+                            onClick={() => handleSelection("starch", item.id)}
+                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                              selections.starch.includes(item.id) 
+                              ? "bg-primary/10 border-primary shadow-sm" 
+                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                            }`}
+                          >
+                            <Checkbox 
+                              id={item.id} 
+                              checked={selections.starch.includes(item.id)}
+                              className="pointer-events-none"
+                            />
+                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
+                            <item.icon className={`h-4 w-4 ${selections.starch.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
 
-                  <section>
-                    <h3 className="font-serif text-xl mb-4 text-primary">Vitamins & Fiber</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {VITAMINS.map(item => (
-                        <div key={item.id} className="flex items-center space-x-2 p-3 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors">
-                          <Checkbox 
-                            id={item.id} 
-                            checked={selections.vitamins.includes(item.id)}
-                            onCheckedChange={() => handleSelection("vitamins", item.id)}
-                          />
-                          <Label htmlFor={item.id} className="cursor-pointer flex-1">{item.label}</Label>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                    <section>
+                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Healthy Fats</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {FATS.map(item => (
+                          <div 
+                            key={item.id} 
+                            onClick={() => handleSelection("fats", item.id)}
+                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                              selections.fats.includes(item.id) 
+                              ? "bg-primary/10 border-primary shadow-sm" 
+                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                            }`}
+                          >
+                            <Checkbox 
+                              id={item.id} 
+                              checked={selections.fats.includes(item.id)}
+                              className="pointer-events-none"
+                            />
+                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
+                            <item.icon className={`h-4 w-4 ${selections.fats.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
 
-                  <Button className="w-full h-12 rounded-full bg-primary" onClick={handleDoneMeal}>
-                    Done with my meal
-                  </Button>
-                </CardContent>
-              </Card>
+                    <section>
+                      <h3 className="font-serif text-xl mb-4 text-primary sticky top-0 bg-white py-2 z-20">Vitamins & Fiber</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {VITAMINS.map(item => (
+                          <div 
+                            key={item.id} 
+                            onClick={() => handleSelection("vitamins", item.id)}
+                            className={`flex items-center space-x-3 p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                              selections.vitamins.includes(item.id) 
+                              ? "bg-primary/10 border-primary shadow-sm" 
+                              : "bg-secondary/20 border-transparent hover:bg-secondary/40"
+                            }`}
+                          >
+                            <Checkbox 
+                              id={item.id} 
+                              checked={selections.vitamins.includes(item.id)}
+                              className="pointer-events-none"
+                            />
+                            <Label htmlFor={item.id} className="cursor-pointer flex-1 font-medium">{item.label}</Label>
+                            <item.icon className={`h-4 w-4 ${selections.vitamins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  </CardContent>
+                  <div className="p-6 sticky bottom-0 bg-white border-t border-border/50 z-30">
+                    <Button className="w-full h-12 rounded-full bg-primary" onClick={handleDoneMeal}>
+                      Done with my meal
+                    </Button>
+                  </div>
+                </Card>
+              </div>
             </motion.div>
           )}
 
@@ -287,6 +408,7 @@ export default function MealPlanPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              className="max-w-2xl mx-auto"
             >
               <Card className="border-border/50 shadow-lg">
                 <CardHeader>
@@ -316,7 +438,7 @@ export default function MealPlanPage() {
               key="complete"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center space-y-6"
+              className="text-center space-y-6 max-w-2xl mx-auto"
             >
               <div className="mx-auto bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center">
                 <CheckCircle2 className="text-primary h-10 w-10" />
