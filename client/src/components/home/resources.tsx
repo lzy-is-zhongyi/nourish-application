@@ -50,10 +50,11 @@ export function Resources() {
   };
 
   // Only allow "creator" (simulated via local state/hardcoded check) to add links
-  const isCreator = true; 
+  // Set to false for users (view only)
+  const isCreator = false; 
 
   return (
-    <section className="py-24 container mx-auto px-4">
+    <section className="py-24 container mx-auto px-4" id="resources">
       <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 text-center md:text-left">
         <div className="max-w-2xl">
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Tools for Recovery</h2>
