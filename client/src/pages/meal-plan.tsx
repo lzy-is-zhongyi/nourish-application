@@ -119,7 +119,6 @@ export default function MealPlanPage() {
     setStep("complete");
   };
 
-  // Helper to get selected items with their icons and offset within category
   const getSelectedItems = () => {
     const allSelected: any[] = [];
     Object.entries(selections).forEach(([category, ids]) => {
@@ -225,29 +224,20 @@ export default function MealPlanPage() {
               </div>
 
               <div className="flex flex-col md:flex-row gap-8 items-start relative">
-                {/* Visual Plate Helper - Fixed on the left for desktop, top for mobile */}
                 <div className="md:sticky md:top-24 w-full md:w-1/3 space-y-6">
                   <div className="relative aspect-square w-full max-w-[300px] mx-auto">
-                    {/* The Plate */}
                     <div className="absolute inset-0 rounded-full bg-white shadow-2xl border-4 border-secondary/20 overflow-hidden">
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_0%,transparent_70%)]" />
                       
-                      {/* Section Dividers */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <div className="absolute top-1/2 left-0 right-0 h-px bg-foreground" />
                         <div className="absolute top-0 bottom-0 left-1/2 w-px bg-foreground" />
                       </div>
 
-                      {/* Layered Choices */}
                       <AnimatePresence>
                         {selectedItems.map((item) => {
                           const Icon = item.icon;
                           
-                          // Correct quadrant mapping
-                          // Top-Left: Vitamins (Vits usually half plate in healthy plate model, but we use 4 quadrants)
-                          // Top-Right: Starch
-                          // Bottom-Left: Proteins
-                          // Bottom-Right: Fats
                           let top = 0;
                           let left = 0;
                           
@@ -256,7 +246,6 @@ export default function MealPlanPage() {
                           if (item.category === "proteins") { top = 75; left = 25; }
                           if (item.category === "fats") { top = 75; left = 75; }
 
-                          // Spiral offset based on index to prevent stacking
                           const angle = (item.indexInCategory * 60) * (Math.PI / 180);
                           const radius = item.indexInCategory > 0 ? 12 : 0;
                           const offsetX = Math.cos(angle) * radius;
@@ -294,11 +283,10 @@ export default function MealPlanPage() {
                       )}
                     </div>
                     
-                    {/* Nutritional Labels with improved placement */}
-                    <div className="absolute top-1 left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Vitamins</div>
-                    <div className="absolute top-1 right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Starch</div>
-                    <div className="absolute bottom-1 left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Proteins</div>
-                    <div className="absolute bottom-1 right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white/60 px-2 py-0.5 rounded-full">Fats</div>
+                    <div className="absolute top-[-10px] left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white shadow-sm border border-border/50 px-2 py-0.5 rounded-full z-20">Vitamins</div>
+                    <div className="absolute top-[-10px] right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white shadow-sm border border-border/50 px-2 py-0.5 rounded-full z-20">Starch</div>
+                    <div className="absolute bottom-[-10px] left-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white shadow-sm border border-border/50 px-2 py-0.5 rounded-full z-20">Proteins</div>
+                    <div className="absolute bottom-[-10px] right-4 text-[9px] font-bold text-muted-foreground uppercase tracking-widest bg-white shadow-sm border border-border/50 px-2 py-0.5 rounded-full z-20">Fats</div>
                   </div>
                   
                   {error && (
@@ -309,7 +297,6 @@ export default function MealPlanPage() {
                   )}
                 </div>
 
-                {/* Selection Controls - Full width scrollable content */}
                 <div className="w-full md:w-2/3 space-y-6">
                   <Card className="border-border/50 shadow-xl rounded-3xl overflow-hidden">
                     <CardContent className="p-6 space-y-8">
