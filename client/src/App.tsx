@@ -8,7 +8,6 @@ import Home from "@/pages/home";
 import AuthPage from "@/pages/auth";
 import MealPlanPage from "@/pages/meal-plan";
 import PastMealsPage from "@/pages/past-meals";
-import BlogsPage from "@/pages/blogs";
 import JournalPage from "@/pages/journal";
 import { useEffect, useState } from "react";
 
@@ -39,7 +38,6 @@ function Router() {
       <Route path="/journal">
         {(params) => <ProtectedRoute component={JournalPage} {...params} />}
       </Route>
-      <Route path="/blogs" component={BlogsPage} />
       <Route component={NotFound} />
     </Switch>
   );

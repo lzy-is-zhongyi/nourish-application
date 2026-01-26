@@ -36,7 +36,6 @@ export function Navbar() {
     { href: "/plan", label: "Start a Meal", icon: PlusCircle, protected: true },
     { href: "/past-meals", label: "Past Meals", protected: true },
     { href: "/journal", label: "Journal", protected: true },
-    { href: "/blogs", label: "Blogs", protected: false },
   ];
 
   return (
