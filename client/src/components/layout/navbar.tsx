@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Leaf, Menu, X, BookOpen, Newspaper, LogOut, User, PlusCircle } from "lucide-react";
+import { Leaf, Menu, X, BookOpen, Instagram, LogOut, User, PlusCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -24,6 +24,10 @@ export function Navbar() {
 
   const handleLinkClick = (href: string) => {
     setIsOpen(false);
+    if (href.startsWith("http")) {
+      window.open(href, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!user && (href === "/plan" || href === "/past-meals" || href === "/journal")) {
       setLocation("/auth");
     } else {
@@ -36,6 +40,7 @@ export function Navbar() {
     { href: "/plan", label: "Start a Meal", icon: PlusCircle, protected: true },
     { href: "/past-meals", label: "Past Meals", protected: true },
     { href: "/journal", label: "Journal", protected: true },
+    { href: "https://www.instagram.com/nourish.heals", label: "Connect", icon: Instagram, protected: false },
   ];
 
   return (
