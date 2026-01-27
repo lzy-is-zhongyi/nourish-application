@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2, Utensils, Heart, ArrowRight, Soup, Drumstick, Salad, Wheat, Fish, Coffee, Pizza, Croissant } from "lucide-react";
+import { AlertCircle, CheckCircle2, Utensils, Heart, ArrowRight, Soup, Drumstick, Salad, Wheat, Fish, Coffee, Pizza, Croissant, Sparkles } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -72,6 +72,26 @@ export default function MealPlanPage() {
   const [error, setError] = useState<string | null>(null);
   const [feelingsBefore, setFeelingsBefore] = useState("");
   const [feelingsAfter, setFeelingsAfter] = useState("");
+  const [recommendation, setRecommendation] = useState<{
+    selections: typeof selections;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (step === "type" && mealType) {
+      const existing = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
+      const pastMeal = existing.find((m: any) => m.type === mealType);
+      
+      if (pastMeal && pastMeal.feelingsAfter.toLowerCase().match(/(good|better|happy|nourish|great|improve|satisfied|full|proud)/)) {
+        setRecommendation({
+          selections: pastMeal.selections,
+          message: `Last time this meal made you improve your feelings! We recommend trying it again.`
+        });
+      } else {
+        setRecommendation(null);
+      }
+    }
+  }, [mealType, step]);
 
   const handleSelection = (category: keyof typeof selections, id: string) => {
     setSelections(prev => {
@@ -81,6 +101,13 @@ export default function MealPlanPage() {
         : [...current, id];
       return { ...prev, [category]: next };
     });
+  };
+
+  const applyRecommendation = () => {
+    if (recommendation) {
+      setSelections(recommendation.selections);
+      setStep("record_before");
+    }
   };
 
   const validateMeal = () => {
@@ -146,7 +173,7 @@ export default function MealPlanPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="max-w-2xl mx-auto"
+              className="max-w-2xl mx-auto space-y-6"
             >
               <Card className="border-border/50 shadow-lg">
                 <CardHeader className="text-center">
@@ -167,6 +194,32 @@ export default function MealPlanPage() {
                       <SelectItem value="dinner">Dinner</SelectItem>
                     </SelectContent>
                   </Select>
+                  
+                  <AnimatePresence>
+                    {recommendation && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                      >
+                        <Card className="bg-primary/5 border-primary/20 overflow-hidden">
+                          <CardContent className="p-4 flex flex-col items-center text-center gap-3">
+                            <Sparkles className="h-5 w-5 text-primary" />
+                            <p className="text-sm font-medium text-foreground">{recommendation.message}</p>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="rounded-full border-primary/30 text-primary hover:bg-primary/10"
+                              onClick={applyRecommendation}
+                            >
+                              Use this meal plan
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <Button 
                     className="w-full h-12 rounded-full bg-primary" 
                     disabled={!mealType}
@@ -224,32 +277,23 @@ export default function MealPlanPage() {
               </div>
 
               <div className="flex flex-col lg:flex-row gap-8 items-start relative">
-                {/* Visual Plate Helper - Fixed on the left for desktop, top for mobile */}
                 <div className="lg:sticky lg:top-24 w-full lg:w-[400px] space-y-6 flex-shrink-0">
                   <div className="relative aspect-square w-full max-w-[350px] mx-auto flex items-center justify-center">
-                    {/* The Plate Container */}
                     <div className="relative w-full h-full rounded-full bg-white shadow-2xl border-8 border-secondary/20 overflow-hidden flex items-center justify-center">
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_0%,transparent_70%)]" />
-                      
-                      {/* Section Dividers */}
                       <div className="absolute inset-0 opacity-10 pointer-events-none">
                         <div className="absolute top-1/2 left-0 right-0 h-px bg-foreground" />
                         <div className="absolute top-0 bottom-0 left-1/2 w-px bg-foreground" />
                       </div>
 
-                      {/* Layered Choices */}
                       <AnimatePresence>
                         {selectedItems.map((item) => {
                           const Icon = item.icon;
-                          
-                          let top = 0;
-                          let left = 0;
-                          
+                          let top = 0; let left = 0;
                           if (item.category === "vitamins") { top = 25; left = 25; }
                           if (item.category === "starch") { top = 25; left = 75; }
                           if (item.category === "proteins") { top = 75; left = 25; }
                           if (item.category === "fats") { top = 75; left = 75; }
-
                           const angle = (item.indexInCategory * 60) * (Math.PI / 180);
                           const radius = item.indexInCategory > 0 ? 15 : 0;
                           const offsetX = Math.cos(angle) * radius;
@@ -262,12 +306,7 @@ export default function MealPlanPage() {
                               animate={{ scale: 1, opacity: 1, rotate: 0 }}
                               exit={{ scale: 0, opacity: 0 }}
                               className="absolute flex flex-col items-center z-10"
-                              style={{ 
-                                top: `${top + offsetY}%`, 
-                                left: `${left + offsetX}%`,
-                                x: '-50%',
-                                y: '-50%'
-                              }}
+                              style={{ top: `${top + offsetY}%`, left: `${left + offsetX}%`, x: '-50%', y: '-50%' }}
                             >
                               <div className="bg-primary/20 p-2.5 rounded-full text-primary shadow-sm border border-primary/10">
                                 <Icon className="h-7 w-7" />
@@ -279,7 +318,6 @@ export default function MealPlanPage() {
                           );
                         })}
                       </AnimatePresence>
-                      
                       {selectedItems.length === 0 && (
                         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30 flex-col gap-3">
                           <Utensils className="h-12 w-12" />
@@ -287,14 +325,11 @@ export default function MealPlanPage() {
                         </div>
                       )}
                     </div>
-                    
-                    {/* Nutritional Labels with improved placement outside the plate circle */}
                     <div className="absolute -top-4 left-4 text-[10px] font-bold text-primary uppercase tracking-widest bg-white shadow-md border border-primary/20 px-3 py-1 rounded-full z-20">Vitamins</div>
                     <div className="absolute -top-4 right-4 text-[10px] font-bold text-primary uppercase tracking-widest bg-white shadow-md border border-primary/20 px-3 py-1 rounded-full z-20">Starch</div>
                     <div className="absolute -bottom-4 left-4 text-[10px] font-bold text-primary uppercase tracking-widest bg-white shadow-md border border-primary/20 px-3 py-1 rounded-full z-20">Proteins</div>
                     <div className="absolute -bottom-4 right-4 text-[10px] font-bold text-primary uppercase tracking-widest bg-white shadow-md border border-primary/20 px-3 py-1 rounded-full z-20">Fats</div>
                   </div>
-                  
                   {error && (
                     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
                       <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive rounded-2xl shadow-sm">
@@ -321,11 +356,7 @@ export default function MealPlanPage() {
                                 : "bg-white border-transparent hover:border-primary/20 hover:shadow-sm"
                               }`}
                             >
-                              <Checkbox 
-                                id={item.id} 
-                                checked={selections.proteins.includes(item.id)}
-                                className="pointer-events-none rounded-full"
-                              />
+                              <Checkbox id={item.id} checked={selections.proteins.includes(item.id)} className="pointer-events-none rounded-full" />
                               <Label htmlFor={item.id} className="cursor-pointer flex-1 font-semibold text-base">{item.label}</Label>
                               <item.icon className={`h-5 w-5 ${selections.proteins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
                             </div>
@@ -346,11 +377,7 @@ export default function MealPlanPage() {
                                 : "bg-white border-transparent hover:border-primary/20 hover:shadow-sm"
                               }`}
                             >
-                              <Checkbox 
-                                id={item.id} 
-                                checked={selections.starch.includes(item.id)}
-                                className="pointer-events-none rounded-full"
-                              />
+                              <Checkbox id={item.id} checked={selections.starch.includes(item.id)} className="pointer-events-none rounded-full" />
                               <Label htmlFor={item.id} className="cursor-pointer flex-1 font-semibold text-base">{item.label}</Label>
                               <item.icon className={`h-5 w-5 ${selections.starch.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
                             </div>
@@ -371,11 +398,7 @@ export default function MealPlanPage() {
                                 : "bg-white border-transparent hover:border-primary/20 hover:shadow-sm"
                               }`}
                             >
-                              <Checkbox 
-                                id={item.id} 
-                                checked={selections.fats.includes(item.id)}
-                                className="pointer-events-none rounded-full"
-                              />
+                              <Checkbox id={item.id} checked={selections.fats.includes(item.id)} className="pointer-events-none rounded-full" />
                               <Label htmlFor={item.id} className="cursor-pointer flex-1 font-semibold text-base">{item.label}</Label>
                               <item.icon className={`h-5 w-5 ${selections.fats.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
                             </div>
@@ -396,11 +419,7 @@ export default function MealPlanPage() {
                                 : "bg-white border-transparent hover:border-primary/20 hover:shadow-sm"
                               }`}
                             >
-                              <Checkbox 
-                                id={item.id} 
-                                checked={selections.vitamins.includes(item.id)}
-                                className="pointer-events-none rounded-full"
-                              />
+                              <Checkbox id={item.id} checked={selections.vitamins.includes(item.id)} className="pointer-events-none rounded-full" />
                               <Label htmlFor={item.id} className="cursor-pointer flex-1 font-semibold text-base">{item.label}</Label>
                               <item.icon className={`h-5 w-5 ${selections.vitamins.includes(item.id) ? "text-primary" : "text-muted-foreground"}`} />
                             </div>
