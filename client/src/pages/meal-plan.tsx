@@ -75,6 +75,7 @@ export default function MealPlanPage() {
   const [recommendation, setRecommendation] = useState<{
     selections: typeof selections;
     message: string;
+    items: string[];
   } | null>(null);
 
   useEffect(() => {
@@ -83,9 +84,19 @@ export default function MealPlanPage() {
       const pastMeal = existing.find((m: any) => m.type === mealType);
       
       if (pastMeal && pastMeal.feelingsAfter.toLowerCase().match(/(good|better|happy|nourish|great|improve|satisfied|full|proud)/)) {
+        const itemsList: string[] = [];
+        Object.entries(pastMeal.selections).forEach(([cat, ids]: [any, any]) => {
+          const categoryItems = CATEGORIES[cat as keyof typeof CATEGORIES];
+          ids.forEach((id: string) => {
+            const item = categoryItems.find(i => i.id === id);
+            if (item) itemsList.push(item.label);
+          });
+        });
+
         setRecommendation({
           selections: pastMeal.selections,
-          message: `Last time this meal made you improve your feelings! We recommend trying it again.`
+          message: `Last time this meal made you improve your feelings! We recommend trying it again.`,
+          items: itemsList
         });
       } else {
         setRecommendation(null);
@@ -203,16 +214,32 @@ export default function MealPlanPage() {
                         exit={{ opacity: 0, height: 0 }}
                       >
                         <Card className="bg-primary/5 border-primary/20 overflow-hidden">
-                          <CardContent className="p-4 flex flex-col items-center text-center gap-3">
-                            <Sparkles className="h-5 w-5 text-primary" />
-                            <p className="text-sm font-medium text-foreground">{recommendation.message}</p>
+                          <CardContent className="p-6 flex flex-col items-center text-center gap-4">
+                            <div className="flex items-center gap-2 text-primary">
+                              <Sparkles className="h-5 w-5" />
+                              <span className="font-bold text-sm uppercase tracking-wider">Smart Recommendation</span>
+                            </div>
+                            <p className="text-base font-medium text-foreground leading-relaxed italic">
+                              "{recommendation.message}"
+                            </p>
+                            
+                            <div className="w-full space-y-2 py-2">
+                              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Previous Contents:</p>
+                              <div className="flex flex-wrap justify-center gap-2">
+                                {recommendation.items.map((item, i) => (
+                                  <span key={i} className="px-3 py-1 bg-white border border-primary/10 rounded-full text-xs font-medium text-primary shadow-sm">
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
                             <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="rounded-full border-primary/30 text-primary hover:bg-primary/10"
+                              variant="default" 
+                              className="w-full rounded-full bg-primary hover:bg-primary/90 shadow-md transition-all group"
                               onClick={applyRecommendation}
                             >
-                              Use this meal plan
+                              Apply this meal plan <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </Button>
                           </CardContent>
                         </Card>
@@ -221,11 +248,11 @@ export default function MealPlanPage() {
                   </AnimatePresence>
 
                   <Button 
-                    className="w-full h-12 rounded-full bg-primary" 
+                    className="w-full h-12 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-bold" 
                     disabled={!mealType}
                     onClick={() => setStep("record_before")}
                   >
-                    Continue <ArrowRight className="ml-2 h-4 w-4" />
+                    Start New Plan <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </CardContent>
               </Card>
