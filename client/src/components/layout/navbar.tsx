@@ -88,11 +88,18 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <Link href="/auth">
-              <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-                Get Support
-              </Button>
-            </Link>
+            <div className="flex items-center gap-4 border-l pl-8 border-border/50">
+              <Link href="/auth">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
+                  Log In
+                </Button>
+              </Link>
+              <Link href="/auth">
+                <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
+                  Get Support
+                </Button>
+              </Link>
+            </div>
           )}
         </div>
 
@@ -129,9 +136,14 @@ export function Navbar() {
                     Logout
                   </Button>
                 ) : (
-                  <Link href="/auth" onClick={() => setIsOpen(false)}>
-                    <Button className="w-full bg-primary rounded-full">Get Support</Button>
-                  </Link>
+                  <div className="flex flex-col gap-3">
+                    <Link href="/auth" onClick={() => setIsOpen(false)}>
+                      <Button variant="outline" className="w-full rounded-full border-primary text-primary">Log In</Button>
+                    </Link>
+                    <Link href="/auth" onClick={() => setIsOpen(false)}>
+                      <Button className="w-full bg-primary rounded-full">Get Support</Button>
+                    </Link>
+                  </div>
                 )}
               </div>
             </SheetContent>
