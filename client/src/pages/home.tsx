@@ -2,7 +2,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Hero } from "@/components/home/hero";
 import { DailyCheckIn } from "@/components/home/daily-check-in";
 import { motion } from "framer-motion";
-import { BookOpen, Instagram, ArrowRight } from "lucide-react";
+import { BookOpen, Instagram, ArrowRight, Newspaper } from "lucide-react";
 import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
@@ -14,11 +14,11 @@ export default function Home() {
         <Hero />
         <DailyCheckIn />
         
-        {/* Simplified Entry Points for Journal and Connect */}
+        {/* Simplified Entry Points for Journal, Articles, and Connect */}
         <section className="py-24 container mx-auto px-4">
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-3 gap-8">
             <Link href="/journal">
-              <Card className="border-border/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer group">
+              <Card className="border-border/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer group h-full">
                 <CardHeader className="flex flex-row items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                     <BookOpen className="h-6 w-6" />
@@ -39,8 +39,30 @@ export default function Home() {
               </Card>
             </Link>
 
+            <Link href="/articles">
+              <Card className="border-border/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer group h-full">
+                <CardHeader className="flex flex-row items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <Newspaper className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <CardTitle className="font-serif text-2xl">Articles</CardTitle>
+                    <CardDescription>Expert insights & stories.</CardDescription>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Read curated articles and professional guidance on your path to nourishment and healing.
+                  </p>
+                  <div className="mt-6 flex items-center text-primary font-bold gap-2">
+                    Read Articles <ArrowRight className="h-4 w-4" />
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+
             <a href="https://www.instagram.com/nourish.heals" target="_blank" rel="noopener noreferrer">
-              <Card className="border-border/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer group">
+              <Card className="border-border/50 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-white/50 backdrop-blur-sm cursor-pointer group h-full">
                 <CardHeader className="flex flex-row items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                     <Instagram className="h-6 w-6" />

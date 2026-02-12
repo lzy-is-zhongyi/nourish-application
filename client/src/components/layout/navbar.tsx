@@ -40,6 +40,7 @@ export function Navbar() {
     { href: "/plan", label: "Start a Meal", icon: PlusCircle, protected: true },
     { href: "/past-meals", label: "Past Meals", protected: true },
     { href: "/journal", label: "Journal", protected: true },
+    { href: "/articles", label: "Articles", protected: false },
     { href: "https://www.instagram.com/nourish.heals", label: "Connect", icon: Instagram, protected: false },
   ];
 
