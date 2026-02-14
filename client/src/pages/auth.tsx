@@ -30,16 +30,19 @@ export default function AuthPage() {
 
     // Get registered users from localStorage
     const users = JSON.parse(localStorage.getItem("nourish_users") || "[]");
-    const userExists = users.find((u: any) => u.email === loginEmail);
+    const user = users.find((u: any) => u.email === loginEmail);
 
     setTimeout(() => {
-      if (!userExists) {
+      if (!user) {
         setError("This email is not registered. Please sign up first.");
         setActiveTab("signup");
         setIsLoading(false);
+      } else if (user.password !== loginPassword) {
+        setError("Invalid password. Please try again.");
+        setIsLoading(false);
       } else {
         // Mock successful login
-        localStorage.setItem("nourish_user_session", JSON.stringify(userExists));
+        localStorage.setItem("nourish_user_session", JSON.stringify(user));
         setIsLoading(false);
         setLocation("/plan");
       }
@@ -60,7 +63,7 @@ export default function AuthPage() {
       return;
     }
 
-    const newUser = { name: signupName, email: signupEmail };
+    const newUser = { name: signupName, email: signupEmail, password: signupPassword };
     users.push(newUser);
     localStorage.setItem("nourish_users", JSON.stringify(users));
     localStorage.setItem("nourish_user_session", JSON.stringify(newUser));

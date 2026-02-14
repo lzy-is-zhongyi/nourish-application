@@ -4,7 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 
 export default function PastMealsPage() {
-  const meals = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
+  const user = JSON.parse(localStorage.getItem("nourish_user_session") || "{}");
+  const allMeals = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
+  const meals = allMeals.filter((m: any) => m.userEmail === user.email);
 
   return (
     <div className="min-h-screen bg-background">

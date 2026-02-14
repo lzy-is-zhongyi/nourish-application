@@ -8,18 +8,21 @@ import { format } from "date-fns";
 import { PenLine, History } from "lucide-react";
 
 export default function JournalPage() {
-  const [entries, setEntries] = useState<any[]>(JSON.parse(localStorage.getItem("nourish_journal") || "[]"));
+  const user = JSON.parse(localStorage.getItem("nourish_user_session") || "{}");
+  const allEntries = JSON.parse(localStorage.getItem("nourish_journal") || "[]");
+  const [entries, setEntries] = useState<any[]>(allEntries.filter((e: any) => e.userEmail === user.email));
   const [newEntry, setNewEntry] = useState("");
 
   const handleSave = () => {
     const entry = {
       id: Date.now(),
       date: new Date().toISOString(),
-      content: newEntry
+      content: newEntry,
+      userEmail: user.email,
     };
-    const updated = [entry, ...entries];
-    setEntries(updated);
+    const updated = [entry, ...allEntries];
     localStorage.setItem("nourish_journal", JSON.stringify(updated));
+    setEntries(updated.filter((e: any) => e.userEmail === user.email));
     setNewEntry("");
   };
 

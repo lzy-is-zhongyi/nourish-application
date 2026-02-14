@@ -143,6 +143,7 @@ export default function MealPlanPage() {
   };
 
   const handleFinishRecording = () => {
+    const user = JSON.parse(localStorage.getItem("nourish_user_session") || "{}");
     const newMeal = {
       id: Date.now(),
       type: mealType,
@@ -150,6 +151,7 @@ export default function MealPlanPage() {
       selections: { ...selections },
       feelingsBefore,
       feelingsAfter,
+      userEmail: user.email,
     };
     const existing = JSON.parse(localStorage.getItem("nourish_meals") || "[]");
     localStorage.setItem("nourish_meals", JSON.stringify([newMeal, ...existing]));
